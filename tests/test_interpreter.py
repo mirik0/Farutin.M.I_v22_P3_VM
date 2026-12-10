@@ -39,3 +39,7 @@ class InterpreterTests(unittest.TestCase):
     def test_rejects_truncated_command(self):
         with self.assertRaisesRegex(ValueError, "кратен четырём"):
             execute(b"\x00")
+
+    def test_strict_less_than(self):
+        memory = execute_source(Path("examples/compare.asm").read_text())
+        self.assertEqual([memory[i] for i in range(130, 133)], [1, 0, 0])

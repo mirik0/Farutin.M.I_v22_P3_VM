@@ -4,7 +4,7 @@ import xml.etree.ElementTree as xml
 from pathlib import Path
 
 from .binary import BYTE_ORDER, COMMAND_BYTES, decode_word
-from .instructions import LOAD, OPERAND_BITS, READ, WRITE
+from .instructions import LESS, LOAD, OPERAND_BITS, READ, WRITE
 
 
 MIN_ADDRESS = 0
@@ -20,7 +20,8 @@ def execute(binary):
         memory[address] = int.from_bytes(command, BYTE_ORDER)
 
     acc = 0
-    for address in range(len(memory)):
+    command_count = len(memory)
+    for address in range(command_count):
         opcode, operand = decode_word(memory[address])
         if opcode == LOAD:
             acc = operand
@@ -28,8 +29,8 @@ def execute(binary):
             acc = memory.get(operand, 0)
         elif opcode == WRITE:
             memory[operand] = acc
-        else:
-            raise ValueError(f"выполнение команды {opcode} не реализовано")
+        elif opcode == LESS:
+            acc = int(acc < memory.get(operand, 0))
     return memory
 
 

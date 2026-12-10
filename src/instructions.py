@@ -1,0 +1,11 @@
+LOAD = 39
+READ = 15
+WRITE = 18
+LESS = 51
+
+OPERAND_BITS = {
+    LOAD: 24,
+    READ: 25,
+    WRITE: 25,
+    LESS: 25,
+}

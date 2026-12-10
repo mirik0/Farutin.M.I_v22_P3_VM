@@ -3,6 +3,7 @@ import re
 import sys
 from pathlib import Path
 
+from .binary import COMMAND_BYTES, encode_program
 from .instructions import LESS, LOAD, OPERAND_BITS, READ, WRITE
 
 
@@ -49,12 +50,16 @@ def main():
     args = read_args()
     try:
         commands = parse_program(args.input.read_text(encoding="utf-8"))
+        binary = encode_program(commands)
+        args.output.write_bytes(binary)
     except (OSError, ValueError) as error:
         sys.exit(f"Ошибка: {error}")
 
+    print(f"Размер двоичного файла: {len(binary)} байт")
     if args.test:
-        for opcode, operand in commands:
-            print(f"A={opcode}, B={operand}")
+        for start in range(0, len(binary), COMMAND_BYTES):
+            command = binary[start:start + COMMAND_BYTES]
+            print(", ".join(f"0x{byte:02X}" for byte in command))
 
 
 if __name__ == "__main__":

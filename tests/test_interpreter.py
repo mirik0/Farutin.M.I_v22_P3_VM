@@ -43,3 +43,26 @@ class InterpreterTests(unittest.TestCase):
     def test_strict_less_than(self):
         memory = execute_source(Path("examples/compare.asm").read_text())
         self.assertEqual([memory[i] for i in range(130, 133)], [1, 0, 0])
+
+    def test_vectors_are_updated_in_place(self):
+        cases = (
+            ("vector_mixed", [1, 0, 0, 1, 1, 0]),
+            ("vector_below", [1, 1, 1, 1, 1, 1]),
+            ("vector_at_least", [0, 0, 0, 0, 0, 0]),
+        )
+        for name, expected in cases:
+            with self.subTest(example=name):
+                self.check_vector_dump(name, expected)
+
+    def check_vector_dump(self, name, expected):
+        memory = execute_source(Path(f"examples/{name}.asm").read_text())
+        with TemporaryDirectory() as folder:
+            out = Path(folder) / "dump.xml"
+            write_dump(memory, 100, 105, out)
+            cells = xml.parse(out).getroot().findall("cell")
+        expected_cells = dict(zip(range(100, 106), expected))
+        actual_cells = {
+            int(cell.get("address")): int(cell.text) for cell in cells
+        }
+        self.assertEqual(actual_cells, expected_cells)
+        self.assertEqual(memory[106], 167)
